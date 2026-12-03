@@ -10,10 +10,15 @@ No build step and no framework: plain HTML/CSS/JS. Works on any static host.
 index.html          the desktop
 certs.html          the cert binder
 assets/config.js    ← ALL your content: links, about text, status, certs
-assets/style.css    the look
-assets/site.js      shared (sparkles, clock, start menu)
+assets/style.css    the look (+ self-hosted @font-face)
+assets/apps.css     each window's skin (fax, terminal, pager, arcade, antivirus, TV…)
+assets/boot.js      tiny <head> script (boot-screen flag)
+assets/site.js      shared (sparkles, clock, start menu, optional GoatCounter pixel)
 assets/desktop.js   windows + boot screen
 assets/certs.js     trading cards
+assets/fonts/       woff2 fonts, served locally
+.well-known/security.txt   where to report vulnerabilities
+.nojekyll           lets GitHub Pages serve .well-known/
 CNAME               tells GitHub Pages which domain to serve
 ```
 
@@ -34,6 +39,20 @@ Both are cached in the visitor's browser for 30 minutes. If they can't load, the
   on the back of its card.
 - The Hack The Box `scores` (rank, level, XP, streak).
 - `status`, `about`, `facts`, the LinkedIn `resume` lines, and the X `pager` messages.
+- `cves`: the CVE Scanner window. Each entry has `id`, `product`, `score` (CVSS, or `null`), `severity`,
+  `title`, `summary`, and `writeup`/`advisory` links.
+- The YouTube `videos` list (talks.avi): `id` is the part after `watch?v=`. Videos play through
+  `youtube-nocookie.com` and only after a click.
+- `analytics.goatcounter`: set to your GoatCounter code (the `xyz` in `xyz.goatcounter.com`) to count
+  visits. It is a single image request: no cookies, no script, skipped when the browser sends Do Not Track.
+
+The status widget shows your newest blog post automatically.
+
+### Security notes
+Both pages ship a strict Content-Security-Policy `<meta>` tag: scripts, styles and fonts load only from this
+site, and the only outside hosts allowed are the GitHub API, your blog's RSS feed, youtube-nocookie.com
+and GoatCounter. If you add a new outside service, add its host to the matching directive in **both**
+`index.html` and `certs.html`. Keep the scripts in files: an inline `<script>` will be blocked.
 
 To preview locally, run `python3 -m http.server` in this folder and open http://localhost:8000.
 

@@ -81,4 +81,11 @@ window.tileHTML = (a, cls = "") =>
     document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) toggle(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(false); startBtn.focus(); } });
   }
+
+  // privacy-friendly visit stats: one GoatCounter pixel, no cookies, no third-party script
+  const gc = S.analytics && S.analytics.goatcounter;
+  if (gc && /^[a-z0-9-]+$/i.test(gc) && !/^(localhost|127\.)/.test(location.hostname) && navigator.doNotTrack !== "1") {
+    const q = new URLSearchParams({ p: location.pathname, t: document.title, r: document.referrer, s: `${screen.width},${screen.height},${devicePixelRatio || 1}` });
+    new Image().src = `https://${gc}.goatcounter.com/count?${q}`;
+  }
 })();

@@ -65,6 +65,21 @@
     } catch { return null; }
   }
   const safeUrl = (u, fallback) => (/^https?:\/\//i.test(u || "") ? u : fallback);
+  const blogLink = (S.links || []).find((l) => l.id === "blog") || {};
+  let feedPromise = null;
+  const loadFeed = () => (feedPromise ||= blogLink.feed ? cached("bbb-feed", async () => {
+    const res = await fetch(blogLink.feed);
+    if (!res.ok) throw new Error(res.status);
+    const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
+    return [...xml.querySelectorAll("item")]
+      .map((i) => ({
+        title: i.querySelector("title")?.textContent.trim() || "",
+        url: safeUrl(i.querySelector("link")?.textContent.trim(), blogLink.url),
+        date: i.querySelector("pubDate")?.textContent || "",
+      }))
+      .filter((x) => x.title)
+      .sort((x, y) => new Date(y.date) - new Date(x.date));
+  }) : Promise.resolve(null));
 
   // ── hero + status widget ──
   $("#tagline").textContent = S.tagline;
@@ -73,25 +88,28 @@
   $("#status").innerHTML = `
     <div class="moodrow"><span class="orb" aria-hidden="true"></span>
       <div><div class="label">mood</div><div class="mood">${esc(S.status.mood)}</div></div></div>
-    <div><div class="label">now playing</div>
+    <div><div class="label">latest drop</div>
       <div class="player">
         <div class="spectrum" aria-hidden="true">${Array.from({ length: 14 }, () =>
           `<i style="animation-duration:${(0.35 + Math.random() * 0.5).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s"></i>`).join("")}</div>
-        <div class="np-scroll"><span>${esc(S.status.nowPlaying)} ✦ ${esc(S.status.nowPlaying)} ✦</span></div>
-        <div class="np-time"><span>▶</span><span id="npTime">0:00</span><span class="np-prog"><i id="npProg"></i></span><span>3:34</span></div>
+        <div class="np-scroll"><span id="npTitle"></span></div>
+        <div class="np-time"><span>▶</span><a id="npLink" target="_blank" rel="noopener">read the write-up</a><span class="np-prog"><i></i></span><span id="npDate"></span></div>
       </div></div>
     <div><div class="label">currently</div>
       <ul class="currently">${S.status.currently.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
-  let t = 0;
-  setInterval(() => {
-    t = (t + 1) % 214;
-    $("#npTime").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-    $("#npProg").style.width = (t / 214) * 100 + "%";
-  }, 1000);
+  const showDrop = (post) => {
+    if (!post) return;
+    $("#npTitle").textContent = `${post.title} ✦ ${post.title} ✦`;
+    $("#npLink").href = post.url;
+    $("#npDate").textContent = new Date(post.date).toLocaleDateString([], { month: "short", day: "numeric", timeZone: "UTC" });
+  };
+  showDrop((blogLink.posts || [])[0]);
+  loadFeed().then((posts) => posts && showDrop(posts[0]));
 
   // ── apps ──
   const apps = [
     { id: "about", label: "about_me.txt", name: "About me", glyph: "☺", colors: ["#f3ffb0", "#8ec214"] },
+    ...((S.cves || []).length ? [{ id: "cves", label: "cve_scan.exe", name: "CVE Scanner", glyph: "⚠", colors: ["#ffd9a8", "#e0452f"] }] : []),
     ...S.links,
     { id: "certs", label: "cert_binder.exe", name: "Cert Binder", glyph: "★", colors: ["#e6d6ff", "#8a5cff"] },
     { id: "contact", label: "say_hi.eml", name: "Say hi", glyph: "✉", colors: ["#ffe7a8", "#f0a500"] },
@@ -113,7 +131,7 @@
               <div class="label">netizen id · no. 0001</div>
               <h2>${esc(S.name)}</h2>
               <p>${esc(p.role)}</p>
-              <p class="id-meta">LOC ${esc(p.location)} · EST ${esc(p.since)}</p>
+              <p class="id-meta">LOC ${esc(p.location)} · ${esc(p.tagline || "")}</p>
               <div class="barcode" aria-hidden="true"></div>
             </div>
           </div>
@@ -180,20 +198,7 @@
         skin: "news", width: 500,
         html: `<div class="news">${front(a.posts || [], false)}</div>${linkOut(a)}`,
         async init(el, ctx) {
-          if (!a.feed) return;
-          const posts = await cached("bbb-feed", async () => {
-            const res = await fetch(a.feed);
-            if (!res.ok) throw new Error(res.status);
-            const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
-            return [...xml.querySelectorAll("item")]
-              .map((i) => ({
-                title: i.querySelector("title")?.textContent.trim() || "",
-                url: safeUrl(i.querySelector("link")?.textContent.trim(), a.url),
-                date: i.querySelector("pubDate")?.textContent || "",
-              }))
-              .filter((p) => p.title)
-              .sort((x, y) => new Date(y.date) - new Date(x.date));
-          });
+          const posts = await loadFeed();
           if (posts && posts.length && ctx.alive) $(".news", el).innerHTML = front(posts, true);
         },
       };
@@ -333,6 +338,135 @@
         });
       },
     }),
+
+    // ─── antivirus-style CVE scanner ───
+    cves: () => {
+      const rank = (c) => (c.score != null ? c.score : { critical: 9.5, high: 7.5, moderate: 5, medium: 5, low: 2 }[c.severity] || 0);
+      const sev = (c) => {
+        const r = rank(c);
+        return r >= 9 ? "critical" : r >= 7 ? "high" : r >= 4 ? "medium" : "low";
+      };
+      const list = [...S.cves].sort((x, y) => rank(y) - rank(x));
+      const products = [...new Set(list.map((c) => c.product))];
+      const top = Math.max(...list.map((c) => c.score || 0));
+      const files = ["app/Http/Controllers/Api/AssetsController.php", "private_gpt/server/chunks/chunks_router.py", "app/Models/Ldap.php",
+        "private_gpt/settings/settings.py", "app/Http/Controllers/Auth/SamlController.php", "private_gpt/server/ingest/ingest_router.py",
+        "app/Http/Controllers/Auth/LoginController.php", "app/Models/CustomField.php", "app/Http/Controllers/AssetMaintenancesController.php"];
+      return {
+        skin: "av", width: 580,
+        html: `
+          <div class="av">
+            <div class="av-head"><span class="av-logo" aria-hidden="true">⛨</span>
+              <div><b>BRAYDEN ANTIVIRUS 2000</b><small>open-source vulnerability research engine · v9.0</small></div></div>
+            <div class="av-scan" aria-hidden="true">
+              <div class="av-status">scanning ${products.map(esc).join(" + ")}…</div>
+              <div class="av-bar"><i></i></div>
+              <div class="av-file">&nbsp;</div>
+            </div>
+            <div class="av-summary" hidden>
+              <span class="av-big">${list.length}</span>
+              <span>vulnerabilities found · <b>${list.length} CVEs assigned</b>${top ? ` · highest CVSS <b>${top}</b>` : ""}<br>
+              <small>found in an isolated lab · reported via coordinated disclosure</small></span>
+            </div>
+            <ol class="av-list">${list.map((c, i) => `
+              <li class="sev-${sev(c)}" style="--d:${i * 90}ms">
+                <button class="av-row" aria-expanded="false" aria-controls="cve-${i}">
+                  <span class="sev">${sev(c).toUpperCase()}${c.score != null ? ` ${c.score}` : ""}</span>
+                  <span class="cve-id">${esc(c.id)}</span><span class="prod">${esc(c.product)}</span>
+                  <span class="ttl">${esc(c.title)}</span><span class="chev" aria-hidden="true">▸</span>
+                </button>
+                <div class="av-detail" id="cve-${i}" hidden>
+                  <p>${esc(c.summary)}</p>
+                  <div class="actions">
+                    ${c.writeup ? `<a class="gel-btn small" href="${esc(c.writeup)}" target="_blank" rel="noopener">read write-up ↗</a>` : ""}
+                    ${c.advisory ? `<a class="gel-btn small blue" href="${esc(c.advisory.url)}" target="_blank" rel="noopener">${esc(c.advisory.label)} ↗</a>` : ""}
+                  </div>
+                </div>
+              </li>`).join("")}</ol>
+          </div>`,
+        async init(el, ctx) {
+          const av = $(".av", el), bar = $(".av-bar i", el), file = $(".av-file", el);
+          $(".av-list", el).addEventListener("click", (e) => {
+            const b = e.target.closest(".av-row");
+            if (!b) return;
+            const open = b.getAttribute("aria-expanded") !== "true";
+            b.setAttribute("aria-expanded", String(open));
+            $("#" + b.getAttribute("aria-controls"), el).hidden = !open;
+          });
+          if (!reduce) {
+            const start = performance.now(), dur = 2200;
+            while (ctx.alive) {
+              const k = Math.min(1, (performance.now() - start) / dur);
+              bar.style.width = k * 100 + "%";
+              file.textContent = "› " + files[Math.min(files.length - 1, Math.floor(k * files.length))];
+              if (k >= 1) break;
+              await sleep(90);
+            }
+          }
+          if (!ctx.alive) return;
+          $(".av-scan", el).hidden = true;
+          $(".av-summary", el).hidden = false;
+          av.classList.add("done");
+        },
+      };
+    },
+
+    // ─── CRT TV playing your talks ───
+    youtube: (a) => {
+      const vids = a.videos || [];
+      const fmt = (d) => new Date(d + "T12:00").toLocaleDateString([], { month: "short", year: "numeric" });
+      return {
+        skin: "tv", width: 540,
+        html: `
+          <div class="tv">
+            <div class="tv-body">
+              <div class="tv-screen">
+                <div class="tv-static" aria-hidden="true"></div>
+                <div class="tv-osd" aria-hidden="true"><span class="tv-ch">CH 01</span><span class="tv-rec">● LIVE</span></div>
+                <button class="tv-play" type="button"><span class="tv-play-icon" aria-hidden="true">▶</span><span class="tv-now"></span></button>
+              </div>
+              <div class="tv-side" aria-hidden="true"><span class="knob"></span><span class="knob small"></span><span class="tv-grille"></span><span class="tv-led"></span></div>
+            </div>
+            <div class="tv-brand">BBB·VISION <small>stereo · ${vids.length} channels</small></div>
+            <ol class="tv-guide" aria-label="Talks">${vids.map((v, i) => `
+              <li><button type="button" data-ch="${i}" aria-pressed="${i === 0}">
+                <span class="tv-guide-ch">CH ${String(i + 1).padStart(2, "0")}</span>
+                <span class="tv-guide-ttl">${esc(v.title)}<small>${esc(v.event)} · ${esc(fmt(v.date))}</small></span>
+              </button></li>`).join("")}</ol>
+          </div>
+          ${linkOut(a)}`,
+        init(el, ctx) {
+          if (!vids.length) return;
+          let ch = 0, playing = false;
+          const screen = $(".tv-screen", el), play = $(".tv-play", el);
+          const tune = () => {
+            const v = vids[ch];
+            $(".tv-ch", el).textContent = "CH " + String(ch + 1).padStart(2, "0");
+            $(".tv-now", el).textContent = `${v.title} — ${v.event}`;
+            el.querySelectorAll("[data-ch]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.ch === ch)));
+            screen.classList.remove("flick"); void screen.offsetWidth; screen.classList.add("flick");
+            const old = $("iframe", screen);
+            if (old) old.remove();
+            if (playing) {
+              // only now does anything load from YouTube (privacy-enhanced domain, no cookies until played)
+              const f = document.createElement("iframe");
+              f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1`;
+              f.title = `${v.title} — ${v.event}`;
+              f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+              f.referrerPolicy = "strict-origin-when-cross-origin";
+              screen.appendChild(f);
+            }
+            screen.classList.toggle("on", playing);
+          };
+          play.addEventListener("click", () => { playing = true; tune(); });
+          $(".tv-guide", el).addEventListener("click", (e) => {
+            const b = e.target.closest("[data-ch]");
+            if (b) { ch = +b.dataset.ch; tune(); }
+          });
+          tune();
+        },
+      };
+    },
 
     // ─── cert binder teaser ───
     certs: () => {

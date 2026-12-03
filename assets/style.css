@@ -1,4 +1,10 @@
 /* ✦ builtbybrayden — y2k chrome / aqua-gel / holo ✦ */
+/* self-hosted fonts (no third-party requests) */
+@font-face { font-family: "Silkscreen"; src: url("fonts/silkscreen-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "VT323"; src: url("fonts/vt323-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Syne"; src: url("fonts/syne-var.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/spacegrotesk-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
 :root {
   --ink: #1d1747;
   --ink-2: #4b4578;

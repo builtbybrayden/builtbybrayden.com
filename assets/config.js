@@ -14,6 +14,7 @@ window.SITE = {
     "✦ 9 CVEs found + disclosed (and counting)",
     "✦ best viewed in any browser at any resolution",
     "✦ HTB rank: MASTER",
+    "✦ now showing: my talks at Atlanta OWASP + BSides Atlanta",
     "✦ psst: there's a flag hidden somewhere on this site",
     "✦ click the icons. drag the windows. go wild.",
   ],
@@ -21,9 +22,9 @@ window.SITE = {
   /* ── about_me.txt: a holographic "netizen ID" ── */
   profile: {
     role: "application security analyst",
-    location: "united states",
-    since: "2000s kid",
-    photo: "https://github.com/builtbybrayden.png?size=200", // your GitHub avatar; set to null to show your initial
+    location: "atlanta, ga",
+    tagline: "9 CVEs disclosed",
+    photo: "assets/img/avatar.jpg", // your GitHub avatar, saved locally; set to null to show your initial
   },
   about: [
     "Hey, I'm Brayden. I work in application security by day and hunt real vulnerabilities in open-source software by night — nine of my findings have been assigned CVEs.",
@@ -35,14 +36,58 @@ window.SITE = {
     { label: "bug patience", value: 64 },
     { label: "sleep", value: 23 },
   ],
-  facts: ["appsec", "9 CVEs", "vuln research", "devsecops", "HTB master"],
+  facts: ["appsec", "9 CVEs", "vuln research", "devsecops", "HTB master", "conference speaker"],
 
-  /* ── status widget (mini player + mood ring) ── */
+  /* ── status widget (mood ring + "latest drop" player, which shows your newest blog post live) ── */
   status: {
     mood: "caffeinated",
-    nowPlaying: "your current song — artist",
     currently: ["studying for OSCP + CISSP", "hunting CVEs in open source", "hardening my DevSecOps pipeline"],
   },
+
+  /* ── cve_scan.exe: the antivirus-style CVE scanner ──
+     score: CVSS number, or null with a severity word ("moderate" / "low") when the advisory gives no score. */
+  cves: [
+    { id: "CVE-2026-55516", product: "Snipe-IT", score: 7.7, title: "Cross-tenant data exposure in multi-company mode",
+      summary: "A missing ownership check on maintenance records let a user in one company attach or re-point records onto another company's equipment.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-maintenance-cross-tenant/",
+      advisory: { label: "GHSA-575r-357h-fhch", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-575r-357h-fhch" } },
+    { id: "CVE-2026-138434", product: "PrivateGPT", score: 7.3, title: "API authentication disabled by default",
+      summary: "The shipped config turns auth off, swapping the real check for a stub that approves every request, and the launcher binds to all interfaces — anyone who can reach the port can list, read, poison or delete the private document collection.",
+      writeup: "https://builtbybrayden.github.io/blog/privategpt-062-unauthenticated-by-default/#pgpt-004-authentication-is-off-and-the-server-is-listening",
+      advisory: { label: "VDB-445258", url: "https://vuldb.com/vuln/445258" } },
+    { id: "CVE-2026-86765", product: "Snipe-IT", score: 6.5, title: "Checkout authorization bypass via asset update",
+      summary: "A role with only asset-edit rights (checkout explicitly denied) could still check out equipment by pushing assignment fields through a different, ungated endpoint.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-asset-update-checkout-bypass/",
+      advisory: { label: "GHSA-6g2g-83pc-6365", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-6g2g-83pc-6365" } },
+    { id: "CVE-2026-138433", product: "PrivateGPT", score: 5.3, title: "Unbounded result count on chunk search",
+      summary: "The limit and prev_next_chunks parameters on /v1/chunks have no upper bound, so one request can ask for billions of results and force an arbitrarily expensive vector search.",
+      writeup: "https://builtbybrayden.github.io/blog/privategpt-062-unauthenticated-by-default/#pgpt-002-ask-for-two-billion-results",
+      advisory: { label: "VDB-445257", url: "https://vuldb.com/vuln/445257" } },
+    { id: "CVE-2026-138432", product: "PrivateGPT", score: 5.3, title: "No size limit on document ingest",
+      summary: "The ingest endpoints read the entire upload into memory, write it to disk and embed it without ever checking its size, so memory, disk and compute grow with whatever the client sends.",
+      writeup: "https://builtbybrayden.github.io/blog/privategpt-062-unauthenticated-by-default/#pgpt-001-no-limit-on-how-much-you-can-upload",
+      advisory: { label: "VDB-445256", url: "https://vuldb.com/vuln/445256" } },
+    { id: "CVE-2026-116201", product: "Snipe-IT", score: null, severity: "moderate", title: "SAML SSO assertion replay",
+      summary: "A non-atomic nonce check with no database uniqueness constraint let one captured SAML assertion be replayed into multiple concurrent sessions, so revoking one left the others alive.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-saml-assertion-replay/",
+      advisory: { label: "GHSA-w49g-f2jc-qxhg", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-w49g-f2jc-qxhg" } },
+    { id: "CVE-2026-116200", product: "Snipe-IT", score: null, severity: "moderate", title: "LDAP StartTLS downgrade to cleartext",
+      summary: "The login code never checked whether the StartTLS upgrade succeeded, so a failed or stripped handshake sent the service-account and every user password in cleartext while login still looked normal.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-ldap-starttls-downgrade/",
+      advisory: { label: "GHSA-wx48-r3qh-jvh5", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-wx48-r3qh-jvh5" } },
+    { id: "CVE-2026-116199", product: "Snipe-IT", score: null, severity: "moderate", title: "Google SSO accepted deactivated users",
+      summary: "The active-account check ran on every login path except Google sign-in, so a deactivated user whose Google identity was still live could log back in at their original permission level.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-google-sso-deactivated-user/",
+      advisory: { label: "GHSA-xf36-wx48-5rqp", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-xf36-wx48-5rqp" } },
+    { id: "CVE-2026-116198", product: "Snipe-IT", score: null, severity: "low", title: "Plaintext written to encrypted custom fields",
+      summary: "One asset-creation API path skipped encryption but still wrote the value when the caller lacked the encrypted-fields permission, storing plaintext in a column flagged as encrypted.",
+      writeup: "https://builtbybrayden.github.io/blog/snipeit-encrypted-field-plaintext-write/",
+      advisory: { label: "GHSA-jh4g-98fm-jcqc", url: "https://github.com/grokability/snipe-it/security/advisories/GHSA-jh4g-98fm-jcqc" } },
+  ],
+
+  /* ── visitor stats: free, cookie-free GoatCounter (https://www.goatcounter.com).
+     Sign up, then put your site code here, e.g. "builtbybrayden" for builtbybrayden.goatcounter.com. ── */
+  analytics: { goatcounter: null },
 
   /* ── say_hi.eml: instant-messenger window ── */
   screenName: "bbb2k",
@@ -109,6 +154,14 @@ window.SITE = {
       // the hidden-flag mini game. If you change it, also change the comment near the top of index.html.
       flag: "BBB{v13w_s0urc3_k1ng}",
     },
+
+    { id: "youtube", label: "talks.avi", name: "YouTube", glyph: "▶", colors: ["#ffc2c2", "#e0002f"],
+      url: "https://www.youtube.com/@builtbybrayden1", cta: "subscribe",
+      // the CRT TV — newest first. Add new talks/videos here (the id is the part after watch?v= ).
+      videos: [
+        { id: "2YduxmUbHqI", title: "We're Gonna Need A Bigger Lab", event: "Atlanta OWASP", date: "2026-11-21" },
+        { id: "W418eMw0w9s", title: "Chat CVE", event: "BSides Atlanta 2026", date: "2026-10-05" },
+      ] },
   ],
 
   /* Cert Binder — from your LinkedIn Licenses & certifications, 2026-12-03.
