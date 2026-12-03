@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cert binder ✦ builtbybrayden</title>
+  <meta name="description" content="Brayden's certifications and credentials, collected as holographic trading cards.">
+  <meta property="og:title" content="cert binder ✦ builtbybrayden">
+  <meta property="og:url" content="https://builtbybrayden.com/certs.html">
+  <meta name="theme-color" content="#ece7ff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2 L61 39 L98 50 L61 61 L50 98 L39 61 L2 50 L39 39Z' fill='%238a7bff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+  <main class="certs-main">
+    <header class="certs-hero">
+      <a class="back-link" href="index.html">← back to desktop</a>
+      <p class="kicker">✦ gotta collect 'em all ✦</p>
+      <h1 class="chrome">cert binder</h1>
+      <p class="sub">Hover to tilt · click to flip · every card links to proof.</p>
+      <div class="stats" id="stats"></div>
+    </header>
+    <div id="sampleBanner"></div>
+    <div class="filters" id="filters" role="toolbar" aria-label="Filter by category"></div>
+    <section class="binder" id="binder" aria-label="Certifications"></section>
+    <p class="made">✦ hand-made at builtbybrayden.com · no templates were harmed ✦</p>
+  </main>
+
+  <div class="start-menu panel" id="startMenu" hidden></div>
+  <footer class="taskbar">
+    <button class="gel-btn start" id="startBtn" aria-haspopup="true" aria-expanded="false" aria-controls="startMenu">✦ start</button>
+    <div class="tasks">
+      <a class="task" href="index.html"><span class="tile mini" style="--c1:#c9fbff;--c2:#19b6c9" aria-hidden="true"><span class="glyph">⌂</span></span><span class="t-name">Desktop</span></a>
+      <span class="task active"><span class="tile mini" style="--c1:#e6d6ff;--c2:#8a5cff" aria-hidden="true"><span class="glyph">★</span></span><span class="t-name">Cert Binder</span></span>
+    </div>
+    <div class="tray"><span id="clock"></span></div>
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/certs.js"></script>
+</body>
+</html>
