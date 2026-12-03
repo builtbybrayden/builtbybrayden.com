@@ -87,7 +87,7 @@ window.SITE = {
 
   /* ── visitor stats: free, cookie-free GoatCounter (https://www.goatcounter.com).
      Sign up, then put your site code here, e.g. "builtbybrayden" for builtbybrayden.goatcounter.com. ── */
-  analytics: { goatcounter: null },
+  analytics: { goatcounter: "builtbybrayden" },
 
   /* ── say_hi.eml: instant-messenger window ── */
   screenName: "bbb2k",
