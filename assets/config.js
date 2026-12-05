@@ -6,7 +6,7 @@
 window.SITE = {
   name: "Brayden",
   domain: "builtbybrayden.com",
-  tagline: "breaking things (ethically) · building things (on purpose)",
+  tagline: "professionally suspicious of your inputs",
   email: "brayden@builtbybrayden.com",
 
   marquee: [
@@ -27,8 +27,8 @@ window.SITE = {
     photo: "assets/img/avatar.jpg", // your GitHub avatar, saved locally; set to null to show your initial
   },
   about: [
-    "Hey, I'm Brayden. I work in application security by day and hunt real vulnerabilities in open-source software by night — nine of my findings have been assigned CVEs.",
-    "I also build DevSecOps tooling and write up the technical details on my blog. Open any icon to jump to that corner of the internet.",
+    "Hey, I'm Brayden. I've always wanted to know how things break, and these days I do it for a living in application security. That curiosity has led to nine CVEs in open-source software, each one responsibly disclosed and written up on my blog.",
+    "I share what I learn on stage at local security conferences, and I'm always chasing the next find. Click any icon to jump to that corner of the internet.",
   ],
   stats: [
     { label: "curiosity", value: 99 },
@@ -41,7 +41,7 @@ window.SITE = {
   /* ── status widget (mood ring + "latest drop" player, which shows your newest blog post live) ── */
   status: {
     mood: "caffeinated",
-    currently: ["studying for OSCP + CISSP", "hunting CVEs in open source", "hardening my DevSecOps pipeline"],
+    currently: ["CVE #10 is loading… ▓▓▓▓▓░░░", "studying for OSCP + CISSP", "refilling the coffee ☕"],
   },
 
   /* ── cve_scan.exe: the antivirus-style CVE scanner ──
